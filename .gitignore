@@ -1,8 +1,5 @@
-.venv/
+.build/
 node_modules/
 dist/
-host/launch.sh
-__pycache__/
-.pytest_cache/
-.mypy_cache/
 coverage/
+.DS_Store

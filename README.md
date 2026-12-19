@@ -21,8 +21,8 @@ Changes apply immediately.
 ## How it works
 
 ```
-Thunderbird add-on  ──native messaging (stdin)──▶  Python helper (rumps)
-(extension/)                                        (host/) menu bar
+Thunderbird add-on  ──native messaging (stdin)──▶  Swift helper
+(extension/)                                        (helper/) menu bar
 
 {"type": "display", "color": "#007AFF", "count": 3,
  "lines": ["Work: 2 new", "Home: 1 new"]}
@@ -33,20 +33,29 @@ Thunderbird add-on  ──native messaging (stdin)──▶  Python helper (rump
   totals each account's real inboxes (it skips the unified inbox, saved
   searches and tag folders), applies your settings, and sends the helper
   exactly what to draw, only when that changes.
-- **host/**: Thunderbird starts this Python helper when the add-on loads,
-  and it exits when Thunderbird closes. It makes no decisions: it checks
-  every field of each message (colour format, count range, line count
-  and length, no control characters) and draws it. A background thread
-  reads messages and hands them to the main thread through a
-  `queue.Queue`, because only the main thread may update the menu bar.
+- **helper/**: a Swift package with no dependencies.
+  - `tb-unread` is the menu-bar helper. Thunderbird starts it when the
+    add-on loads, and it exits when Thunderbird closes. It makes no
+    decisions: it checks every field of each message (colour format, count
+    range, line count and length, no control characters) and draws it. A
+    background thread reads messages and hands each one, as an immutable
+    value, to the main queue, because only the main thread may update the
+    menu bar.
+  - `tb-unread-setup` registers the helper with Thunderbird
+    (`--helper /full/path/to/tb-unread`) or removes it (`--uninstall`).
+  - `MailLightCore` holds all the logic that can be tested without a
+    screen: framing, validation, text cleaning and the registration file.
 
-## Install
+## Install from source
+
+Needs Apple's Command Line Tools (`xcode-select --install`).
 
 ```bash
 ./install.sh
 ```
 
-Then in Thunderbird: **Tools → Add-ons and Themes → ⚙ → Install Add-on From
+It builds the helper, registers it, and packages the add-on. Then in
+Thunderbird: **Tools → Add-ons and Themes → ⚙ → Install Add-on From
 File…** and choose `dist/unread-menubar.xpi`.
 
 **macOS 26 and later:** the first time the helper runs, open **System
@@ -59,26 +68,30 @@ holds an absolute path). Thunderbird looks for that file in
 `~/Library/Mozilla/NativeMessagingHosts`, not the `Application Support`
 folder Firefox uses.
 
+Building on your own Mac is also why no Apple signing or notarization is
+needed: macOS only checks apps downloaded from the internet.
+
 ## Develop
 
 ```bash
-.venv/bin/pytest host/tests          # Python tests
-.venv/bin/flake8 --max-line-length 100 host
-.venv/bin/mypy --strict host/native_messaging.py host/tb_unread_host.py
-.venv/bin/pip-audit -r requirements.txt
+swift test --package-path helper
+swift format lint -r helper/Sources helper/Tests helper/Package.swift
 npm install && npm test && npm run lint && npm audit
+npx addons-linter dist/unread-menubar.xpi
 ```
 
 `package.json` overrides `glob` and `minimatch` to patched versions,
 because Jest's own dependency tree still pulls in vulnerable ones
 (dev-only; nothing from npm ships in the add-on).
 
+`addons-linter` is built for Firefox, so it reports Thunderbird's
+`accountsRead` permission as invalid and warns about Firefox for Android;
+both can be ignored.
+
 ## Troubleshooting
 
-- **No icon at all:** check **Allow in the Menu Bar** (above). Then check
-  `~/Library/Logs/tb_unread_menubar.log`: it gets a "started by
-  Thunderbird" line every time the helper launches, plus any Python errors.
-- **Add-on messages** appear in Thunderbird's Error Console: **Tools →
-  Developer Tools → Error Console**.
-- **rumps timers fire once immediately** when the app starts, then every
-  interval. Keep that in mind if you add a timer.
+- **No icon at all:** check **Allow in the Menu Bar** (above), then check
+  that `~/Library/Mozilla/NativeMessagingHosts/tb_unread_menubar.json`
+  exists and its `path` points at a real `tb-unread`.
+- **Helper and add-on messages** appear in Thunderbird's Error Console:
+  **Tools → Developer Tools → Error Console**.
