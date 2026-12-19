@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- An envelope split down the middle: green ("nothing new") and blue ("new mail"). -->
+  <defs>
+    <clipPath id="envelope">
+      <rect x="8" y="24" width="112" height="80" rx="14"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#envelope)">
+    <rect x="0" y="0" width="128" height="128" fill="#34C759"/>
+    <rect x="64" y="0" width="64" height="128" fill="#007AFF"/>
+  </g>
+  <polyline points="16,34 64,72 112,34" fill="none" stroke="#FFFFFF"
+            stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -20,7 +20,7 @@ mkdir -p "$PROJECT_DIR/dist"
 rm -f "$PROJECT_DIR/dist/unread-menubar.xpi"
 (cd "$PROJECT_DIR/extension" && zip -q "$PROJECT_DIR/dist/unread-menubar.xpi" \
     manifest.json background.js settings.js display.js \
-    options.html options.js)
+    options.html options.js icons/icon.svg)
 
 echo
 echo "Add-on package: $PROJECT_DIR/dist/unread-menubar.xpi"

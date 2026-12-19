@@ -2,7 +2,12 @@
   "manifest_version": 2,
   "name": "Unread Menu Bar",
   "description": "Shows a macOS menu-bar light when Thunderbird has mail to look at.",
-  "version": "1.2.0",
+  "version": "1.2.1",
+  "icons": {
+    "32": "icons/icon.svg",
+    "64": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "tb-unread@drsjb80.github.io",
