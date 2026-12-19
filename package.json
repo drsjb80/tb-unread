@@ -1,0 +1,23 @@
+{
+  "name": "tb-unread-menubar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thunderbird add-on half of the unread menu-bar app",
+  "scripts": {
+    "test": "jest extension/tests",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "jest": "^30.5.2"
+  },
+  "overrides": {
+    "glob": "^15.0.8",
+    "minimatch": "^11.0.18"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false
+  }
+}
