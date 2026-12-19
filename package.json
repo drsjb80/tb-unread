@@ -19,5 +19,6 @@
   },
   "allowScripts": {
     "@parcel/watcher": false
-  }
+  },
+  "license": "MIT"
 }

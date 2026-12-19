@@ -95,3 +95,7 @@ both can be ignored.
   exists and its `path` points at a real `tb-unread`.
 - **Helper and add-on messages** appear in Thunderbird's Error Console:
   **Tools → Developer Tools → Error Console**.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -5,7 +5,7 @@ import Foundation
 
 public enum Registration {
     public static let hostName = "tb_unread_menubar"
-    public static let extensionID = "unread-menubar@localhost"
+    public static let extensionID = "tb-unread@drsjb80.github.io"
 
     /// The home folder: $HOME when it is set to an absolute path (as Unix
     /// tools expect, and as Homebrew's tests rely on), otherwise the

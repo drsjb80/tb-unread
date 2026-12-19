@@ -203,7 +203,7 @@ func runCollecting(_ data: Data) -> (displays: [Display], logs: [String]) {
     #expect(object["name"] as? String == "tb_unread_menubar")
     #expect(object["path"] as? String == "/opt/homebrew/opt/tb-unread/bin/tb-unread")
     #expect(object["type"] as? String == "stdio")
-    #expect(object["allowed_extensions"] as? [String] == ["unread-menubar@localhost"])
+    #expect(object["allowed_extensions"] as? [String] == ["tb-unread@drsjb80.github.io"])
 }
 
 @Test func manifestEscapesAwkwardPaths() throws {
