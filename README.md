@@ -5,9 +5,13 @@ envelope when nothing new has arrived, a **blue** one when there is new
 mail. Click it to see the count per account. No notifications, no Dock
 bouncing.
 
+![The envelope: green when nothing is new, blue with an optional count when there is mail](docs/screenshots/states.webp)
+
+![Clicking the envelope lists each account's new mail](docs/screenshots/menu.webp)
+
 "New" is Thunderbird's own idea: mail that arrived since you last looked
-at that inbox. Looking is enough to clear it; you don't have to read
-anything.
+at that inbox. Opening the inbox and then moving to another folder clears
+it; you don't have to read anything.
 
 ## Options
 
