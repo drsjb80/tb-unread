@@ -26,8 +26,8 @@ func envelopeIcon(for display: Display) -> NSImage? {
     let symbol = NSImage(
         systemSymbolName: "envelope.fill", accessibilityDescription: "Thunderbird mail")
     let image = symbol?.withSymbolConfiguration(size.applying(colors))
-    // Template images are drawn in the menu bar's own black/white colour;
-    // turning that off keeps the chosen colour.
+    // Template images are drawn in the menu bar's own black/white color;
+    // turning that off keeps the chosen color.
     image?.isTemplate = false
     return image
 }

@@ -18,7 +18,7 @@ public enum InvalidMessage: Error, Equatable {
     case tooManyLines
 }
 
-/// Everything the menu bar shows. Colour channels run from 0.0 to 1.0.
+/// Everything the menu bar shows. Color channels run from 0.0 to 1.0.
 public struct Display: Equatable, Sendable {
     public let red: Double
     public let green: Double

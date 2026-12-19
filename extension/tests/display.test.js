@@ -90,7 +90,7 @@ describe("buildDisplayMessage", () => {
     { name: "Home", count: 1 },
   ];
 
-  test("uses the idle colour and no count when there is nothing", () => {
+  test("uses the idle color and no count when there is nothing", () => {
     expect(buildDisplayMessage(nothing, DEFAULT_SETTINGS)).toEqual({
       type: "display",
       color: DEFAULT_SETTINGS.idleColor,
@@ -99,7 +99,7 @@ describe("buildDisplayMessage", () => {
     });
   });
 
-  test("uses the alert colour when there is something", () => {
+  test("uses the alert color when there is something", () => {
     const message = buildDisplayMessage(something, DEFAULT_SETTINGS);
     expect(message.color).toBe(DEFAULT_SETTINGS.alertColor);
     expect(message.count).toBeNull();
@@ -119,7 +119,7 @@ describe("buildDisplayMessage", () => {
     ]);
   });
 
-  test("uses the chosen colours", () => {
+  test("uses the chosen colors", () => {
     const settings = { ...DEFAULT_SETTINGS, idleColor: "#111111", alertColor: "#222222" };
     expect(buildDisplayMessage(nothing, settings).color).toBe("#111111");
     expect(buildDisplayMessage(something, settings).color).toBe("#222222");

@@ -17,13 +17,13 @@ with Homebrew.
 ## Description
 
 Unread Menu Bar puts a small envelope in your Mac's menu bar that changes
-colour when new mail arrives in any of your Thunderbird inboxes. It's a
+color when new mail arrives in any of your Thunderbird inboxes. It's a
 reminder to look, not an alert: no Notification Center banners, no sounds,
 no bouncing Dock icon.
 
 **Features**
 
-- Green when nothing is new, blue when something is (you choose the colours)
+- Green when nothing is new, blue when something is (you choose the colors)
 - Count "new" mail (arrived since you last visited the inbox) or all unread
   mail
 - Optional count next to the icon
@@ -69,9 +69,9 @@ directory).
   or unread count (`folders.getFolderInfo`). The add-on never reads
   messages, headers or bodies.
 - `nativeMessaging`: sends the display state to the helper.
-- `storage`: saves the options (count mode, show count, two colours).
+- `storage`: saves the options (count mode, show count, two colors).
 
-**Data sent to the helper:** only a colour, an optional total, and one line
+**Data sent to the helper:** only a color, an optional total, and one line
 per account, like "Work: 2 new". The add-on and helper make no network
 requests and collect no data (`data_collection_permissions: none`). The
 helper validates and size-limits every message it receives.

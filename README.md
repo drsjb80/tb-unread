@@ -23,7 +23,7 @@ Changes apply immediately.
 
 - **New or unread mail** turns the icon on.
 - **Show the number** next to the icon (only when it is above zero).
-- **Colours** for "nothing to look at" and "mail to look at".
+- **Colors** for "nothing to look at" and "mail to look at".
 
 ## How it works
 
@@ -43,7 +43,7 @@ Thunderbird add-on  ──native messaging (stdin)──▶  Swift helper
 - **helper/**: a Swift package with no dependencies.
   - `tb-unread` is the menu-bar helper. Thunderbird starts it when the
     add-on loads, and it exits when Thunderbird closes. It makes no
-    decisions: it checks every field of each message (colour format, count
+    decisions: it checks every field of each message (color format, count
     range, line count and length, no control characters) and draws it. A
     background thread reads messages and hands each one, as an immutable
     value, to the main queue, because only the main thread may update the

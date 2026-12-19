@@ -21,7 +21,7 @@ describe("normalizeSettings", () => {
     expect(normalizeSettings(null)).toEqual(DEFAULT_SETTINGS);
   });
 
-  test("keeps valid values and upper-cases colours", () => {
+  test("keeps valid values and upper-cases colors", () => {
     const raw = { mode: "unread", showCount: true, idleColor: "#aabbcc", alertColor: "#ddeeff" };
     expect(normalizeSettings(raw)).toEqual({
       mode: "unread",

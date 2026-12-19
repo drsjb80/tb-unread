@@ -12,7 +12,7 @@ function showSettings(settings) {
     radio.checked = radio.value === settings.mode;
   }
   form.elements.showCount.checked = settings.showCount;
-  // Colour inputs always report lower case; store whatever they give us
+  // Color inputs always report lower case; store whatever they give us
   // and let normalizeSettings tidy it.
   form.elements.idleColor.value = settings.idleColor.toLowerCase();
   form.elements.alertColor.value = settings.alertColor.toLowerCase();
