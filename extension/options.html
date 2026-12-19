@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Unread Menu Bar options</title>
+  <style>
+    body { font: menu; padding: 0.5em 1em; max-width: 34em; }
+    fieldset { border: none; margin: 0 0 1.2em; padding: 0; }
+    legend { font-weight: bold; margin-bottom: 0.4em; padding: 0; }
+    label { display: block; margin: 0.3em 0; }
+    .hint { color: GrayText; margin-left: 1.6em; }
+    input[type="color"] { vertical-align: middle; margin-right: 0.4em; }
+  </style>
+</head>
+<body>
+  <form id="settings">
+    <fieldset>
+      <legend>What should turn the icon on?</legend>
+      <label>
+        <input type="radio" name="mode" value="new">
+        New mail
+      </label>
+      <div class="hint">Arrived since you last looked at the inbox, read or not.</div>
+      <label>
+        <input type="radio" name="mode" value="unread">
+        Unread mail
+      </label>
+      <div class="hint">Stays on until every message is read.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Count</legend>
+      <label>
+        <input type="checkbox" name="showCount">
+        Show the number next to the icon
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Colours</legend>
+      <label>
+        <input type="color" name="idleColor">
+        Nothing to look at
+      </label>
+      <label>
+        <input type="color" name="alertColor">
+        Mail to look at
+      </label>
+    </fieldset>
+
+    <button type="button" id="reset">Restore defaults</button>
+  </form>
+
+  <script src="settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

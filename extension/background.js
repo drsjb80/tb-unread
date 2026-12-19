@@ -1,6 +1,7 @@
-// Watches every account's inbox and sends new-message counts to the
-// menu-bar helper through native messaging.
-/* global messenger, isRealInbox, summarizeByAccount, buildCountsMessage */
+// Watches every account's inbox and tells the menu-bar helper, through
+// native messaging, exactly what to show.
+/* global messenger, DEFAULT_SETTINGS, normalizeSettings, isRealInbox,
+   countFromFolderInfo, summarizeByAccount, buildDisplayMessage */
 
 "use strict";
 
@@ -20,11 +21,15 @@ port.onDisconnect.addListener((closedPort) => {
   port = null;
 });
 
-async function newMessagesIn(folder) {
+async function loadSettings() {
+  const stored = await messenger.storage.local.get(Object.keys(DEFAULT_SETTINGS));
+  return normalizeSettings(stored);
+}
+
+async function countIn(folder, mode) {
   try {
     const info = await messenger.folders.getFolderInfo(folder.id);
-    // "New" means arrived since you last looked at this inbox, read or not.
-    return { accountId: folder.accountId, newMessages: info.newMessageCount };
+    return { accountId: folder.accountId, count: countFromFolderInfo(info, mode) };
   } catch (error) {
     console.warn(`Could not read inbox ${folder.id}: ${error}`);
     return null;
@@ -35,13 +40,14 @@ async function refresh() {
   if (port === null) {
     return;
   }
+  const settings = await loadSettings();
   const accounts = await messenger.accounts.list(false);
   const folders = await messenger.folders.query({ specialUse: ["inbox"] });
   const inboxes = folders.filter(isRealInbox);
-  const results = await Promise.all(inboxes.map(newMessagesIn));
+  const results = await Promise.all(inboxes.map((folder) => countIn(folder, settings.mode)));
   const counts = results.filter((result) => result !== null);
 
-  const message = buildCountsMessage(summarizeByAccount(accounts, counts));
+  const message = buildDisplayMessage(summarizeByAccount(accounts, counts), settings);
   const text = JSON.stringify(message);
   if (text !== lastSent && port !== null) {
     port.postMessage(message);
@@ -66,6 +72,8 @@ messenger.folders.onMoved.addListener(scheduleRefresh);
 messenger.accounts.onCreated.addListener(scheduleRefresh);
 messenger.accounts.onDeleted.addListener(scheduleRefresh);
 messenger.accounts.onUpdated.addListener(scheduleRefresh);
+// Settings changed on the options page: redraw right away.
+messenger.storage.onChanged.addListener(scheduleRefresh);
 
 // A slow periodic refresh in case an event is ever missed.
 setInterval(scheduleRefresh, SAFETY_REFRESH_MS);

@@ -49,7 +49,8 @@ echo "4. Add-on package"
 mkdir -p "$PROJECT_DIR/dist"
 rm -f "$PROJECT_DIR/dist/unread-menubar.xpi"
 (cd "$PROJECT_DIR/extension" && zip -q "$PROJECT_DIR/dist/unread-menubar.xpi" \
-    manifest.json background.js unread.js)
+    manifest.json background.js settings.js display.js \
+    options.html options.js)
 
 echo
 echo "Done. Now in Thunderbird: Tools > Add-ons and Themes > gear icon >"

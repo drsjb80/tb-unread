@@ -1,17 +1,34 @@
 {
   "manifest_version": 2,
   "name": "Unread Menu Bar",
-  "description": "Sends inbox new-mail counts to a small macOS menu-bar helper.",
-  "version": "1.1.0",
+  "description": "Shows a macOS menu-bar light when Thunderbird has mail to look at.",
+  "version": "1.2.0",
   "browser_specific_settings": {
     "gecko": {
       "id": "unread-menubar@localhost",
-      "strict_min_version": "128.0"
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
   "background": {
-    "scripts": ["unread.js", "background.js"],
+    "scripts": [
+      "settings.js",
+      "display.js",
+      "background.js"
+    ],
     "persistent": true
   },
-  "permissions": ["accountsRead", "nativeMessaging"]
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "permissions": [
+    "accountsRead",
+    "nativeMessaging",
+    "storage"
+  ]
 }

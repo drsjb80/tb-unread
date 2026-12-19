@@ -1,28 +1,43 @@
 # TB Unread
 
-A quiet macOS menu-bar reminder for Thunderbird: a **green** envelope when
-nothing new has arrived, a **blue** one when there is new mail. Click it to
-see how many new messages each account has. No notifications, no Dock
+A quiet macOS menu-bar reminder for Thunderbird: by default a **green**
+envelope when nothing new has arrived, a **blue** one when there is new
+mail. Click it to see the count per account. No notifications, no Dock
 bouncing.
 
 "New" is Thunderbird's own idea: mail that arrived since you last looked
 at that inbox. Looking is enough to clear it; you don't have to read
-anything. Unread mail you've already seen doesn't keep the icon blue.
+anything.
+
+## Options
+
+In Thunderbird: **Tools → Add-ons and Themes → Unread Menu Bar → Options**.
+Changes apply immediately.
+
+- **New or unread mail** turns the icon on.
+- **Show the number** next to the icon (only when it is above zero).
+- **Colours** for "nothing to look at" and "mail to look at".
 
 ## How it works
 
 ```
 Thunderbird add-on  ──native messaging (stdin)──▶  Python helper (rumps)
-(extension/)          {"type":"counts",...}         (host/) menu bar
+(extension/)                                        (host/) menu bar
+
+{"type": "display", "color": "#007AFF", "count": 3,
+ "lines": ["Work: 2 new", "Home: 1 new"]}
 ```
 
-- **extension/**: a Thunderbird add-on with only two permissions:
-  `accountsRead` and `nativeMessaging`. It sums the new messages in each
-  account's real inbox (it skips the unified inbox, saved searches and tag
-  folders) and sends a message only when the numbers change.
+- **extension/**: a Thunderbird add-on with three permissions:
+  `accountsRead`, `nativeMessaging` and `storage` (for its settings). It
+  totals each account's real inboxes (it skips the unified inbox, saved
+  searches and tag folders), applies your settings, and sends the helper
+  exactly what to draw, only when that changes.
 - **host/**: Thunderbird starts this Python helper when the add-on loads,
-  and it exits when Thunderbird closes. A background thread reads and
-  validates incoming messages and hands them to the main thread through a
+  and it exits when Thunderbird closes. It makes no decisions: it checks
+  every field of each message (colour format, count range, line count
+  and length, no control characters) and draws it. A background thread
+  reads messages and hands them to the main thread through a
   `queue.Queue`, because only the main thread may update the menu bar.
 
 ## Install

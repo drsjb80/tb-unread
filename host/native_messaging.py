@@ -3,11 +3,18 @@
 Thunderbird talks to a native helper over stdin/stdout. Each message is
 a 4-byte length (native byte order) followed by that many bytes of UTF-8
 JSON. Nothing in this module touches the GUI, so it is easy to test.
+
+The add-on makes every decision (new vs. unread, colours, whether to show
+a count) and sends a "display" message saying exactly what to draw:
+
+    {"type": "display", "color": "#34C759", "count": null,
+     "lines": ["Work: 0 new", "Home: 0 new"]}
 """
 
 from __future__ import annotations
 
 import json
+import re
 import struct
 import unicodedata
 from dataclasses import dataclass
@@ -16,11 +23,12 @@ from typing import Any, BinaryIO
 # Our messages are tiny. Refusing anything large protects the helper from
 # a runaway or malformed sender trying to make it allocate lots of memory.
 MAX_MESSAGE_BYTES = 64 * 1024
-MAX_ACCOUNTS = 100
-MAX_NAME_LENGTH = 60
+MAX_LINES = 100
+MAX_LINE_LENGTH = 80
 MAX_COUNT = 10_000_000
 
 LENGTH_HEADER = struct.Struct("=I")  # native byte order, unsigned 32-bit
+HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 
 
 class ProtocolError(Exception):
@@ -32,9 +40,12 @@ class InvalidMessage(ValueError):
 
 
 @dataclass(frozen=True)
-class AccountCount:
-    name: str
-    new_messages: int
+class Display:
+    """Everything the menu bar shows. Colour channels run from 0.0 to 1.0."""
+
+    color: tuple[float, float, float]
+    count: int | None  # None means "show the icon only"
+    lines: tuple[str, ...]
 
 
 def _read_exactly(stream: BinaryIO, size: int) -> bytes:
@@ -72,77 +83,81 @@ def encode_message(message: Any) -> bytes:
     return LENGTH_HEADER.pack(len(body)) + body
 
 
-def clean_name(raw_name: str) -> str:
-    """Make an account name safe and short enough to show in a menu.
+def clean_text(raw_text: str) -> str:
+    """Make text safe and short enough to show in a menu.
 
     Control and formatting characters (newlines, bidirectional overrides
     and so on) are removed so a strange account name cannot disguise
     itself or break the menu layout.
     """
     visible = []
-    for character in raw_name:
+    for character in raw_text:
         category = unicodedata.category(character)
         if category.startswith("C"):  # Cc, Cf, Cs, Co, Cn
             continue
         visible.append(character)
-    name = " ".join("".join(visible).split())  # collapse runs of whitespace
-    if len(name) > MAX_NAME_LENGTH:
-        name = name[: MAX_NAME_LENGTH - 1] + "\u2026"
-    return name or "(unnamed account)"
+    text = " ".join("".join(visible).split())  # collapse runs of whitespace
+    if len(text) > MAX_LINE_LENGTH:
+        text = text[: MAX_LINE_LENGTH - 1] + "\u2026"
+    return text or "(blank)"
 
 
-def _parse_one_account(entry: Any) -> AccountCount:
-    if not isinstance(entry, dict):
-        raise InvalidMessage("each account must be an object")
+def parse_color(value: Any) -> tuple[float, float, float]:
+    """Turn "#RRGGBB" into three channels between 0.0 and 1.0."""
+    if not isinstance(value, str) or not HEX_COLOR.fullmatch(value):
+        raise InvalidMessage("color must look like #RRGGBB")
+    red = int(value[1:3], 16) / 255
+    green = int(value[3:5], 16) / 255
+    blue = int(value[5:7], 16) / 255
+    return (red, green, blue)
 
-    name = entry.get("name")
-    new_messages = entry.get("newMessages")
-    if not isinstance(name, str):
-        raise InvalidMessage("account name must be a string")
+
+def parse_count(value: Any) -> int | None:
+    if value is None:
+        return None
     # bool is a subclass of int in Python, so rule it out explicitly.
-    if isinstance(new_messages, bool) or not isinstance(new_messages, int):
-        raise InvalidMessage("new-message count must be a whole number")
-    if new_messages < 0 or new_messages > MAX_COUNT:
-        raise InvalidMessage("new-message count is out of range")
-
-    return AccountCount(name=clean_name(name), new_messages=new_messages)
-
-
-def parse_counts(message: Any) -> tuple[AccountCount, ...]:
-    """Validate a 'counts' message and return the per-account counts."""
-    if not isinstance(message, dict):
-        raise InvalidMessage("message must be an object")
-    if message.get("type") != "counts":
-        raise InvalidMessage("unknown message type")
-
-    accounts = message.get("accounts")
-    if not isinstance(accounts, list):
-        raise InvalidMessage("accounts must be a list")
-    if len(accounts) > MAX_ACCOUNTS:
-        raise InvalidMessage("too many accounts")
-
-    return tuple(_parse_one_account(entry) for entry in accounts)
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise InvalidMessage("count must be a whole number or null")
+    if value < 0 or value > MAX_COUNT:
+        raise InvalidMessage("count is out of range")
+    return value
 
 
-def total_new(counts: tuple[AccountCount, ...]) -> int:
-    return sum(account.new_messages for account in counts)
-
-
-def has_new_mail(counts: tuple[AccountCount, ...]) -> bool:
-    """True when any inbox has new mail; this picks the icon colour."""
-    return total_new(counts) > 0
-
-
-def format_menu_lines(counts: tuple[AccountCount, ...]) -> list[str]:
-    """One line per account. Lines are made unique because the menu
-    library keys its items by their text."""
-    lines: list[str] = []
-    for account in counts:
-        line = f"{account.name}: {account.new_messages} new"
+def make_unique(lines: list[str]) -> list[str]:
+    """The menu library keys items by their text, so repeated lines would
+    overwrite each other. Number the repeats instead."""
+    unique: list[str] = []
+    for line in lines:
         candidate = line
         copy_number = 2
-        while candidate in lines:
+        while candidate in unique:
             candidate = f"{line} ({copy_number})"
             copy_number += 1
-        lines.append(candidate)
-    return lines
+        unique.append(candidate)
+    return unique
+
+
+def parse_lines(value: Any) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        raise InvalidMessage("lines must be a list")
+    if len(value) > MAX_LINES:
+        raise InvalidMessage("too many lines")
+    cleaned = []
+    for line in value:
+        if not isinstance(line, str):
+            raise InvalidMessage("each line must be a string")
+        cleaned.append(clean_text(line))
+    return tuple(make_unique(cleaned))
+
+
+def parse_display(message: Any) -> Display:
+    """Validate a 'display' message and return what to draw."""
+    if not isinstance(message, dict):
+        raise InvalidMessage("message must be an object")
+    if message.get("type") != "display":
+        raise InvalidMessage("unknown message type")
+    return Display(
+        color=parse_color(message.get("color")),
+        count=parse_count(message.get("count")),
+        lines=parse_lines(message.get("lines")),
+    )

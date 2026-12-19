@@ -8,17 +8,17 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from native_messaging import (  # noqa: E402
-    MAX_ACCOUNTS,
+    MAX_LINE_LENGTH,
+    MAX_LINES,
     MAX_MESSAGE_BYTES,
-    MAX_NAME_LENGTH,
-    AccountCount,
+    Display,
     InvalidMessage,
     ProtocolError,
-    clean_name,
+    clean_text,
     encode_message,
-    format_menu_lines,
-    has_new_mail,
-    parse_counts,
+    make_unique,
+    parse_color,
+    parse_display,
     read_message,
 )
 
@@ -27,11 +27,17 @@ def stream_of(*chunks: bytes) -> io.BytesIO:
     return io.BytesIO(b"".join(chunks))
 
 
+def display_message(**changes):
+    message = {"type": "display", "color": "#34C759", "count": None, "lines": ["Work: 0 new"]}
+    message.update(changes)
+    return message
+
+
 # --- reading frames -------------------------------------------------------
 
 def test_reads_one_message():
-    stream = stream_of(encode_message({"type": "counts", "accounts": []}))
-    assert read_message(stream) == {"type": "counts", "accounts": []}
+    stream = stream_of(encode_message({"type": "display"}))
+    assert read_message(stream) == {"type": "display"}
 
 
 def test_reads_messages_in_order_then_none_at_end():
@@ -74,77 +80,83 @@ def test_invalid_utf8_is_protocol_error():
         read_message(stream_of(struct.pack("=I", len(body)), body))
 
 
-# --- validating contents --------------------------------------------------
+# --- validating display messages -------------------------------------------
 
-def test_parses_valid_counts():
-    message = {"type": "counts", "accounts": [{"name": "Work", "newMessages": 3}]}
-    assert parse_counts(message) == (AccountCount("Work", 3),)
+def test_parses_icon_only_display():
+    display = parse_display(display_message())
+    assert display == Display(
+        color=(0x34 / 255, 0xC7 / 255, 0x59 / 255), count=None, lines=("Work: 0 new",)
+    )
+
+
+def test_parses_display_with_count():
+    assert parse_display(display_message(count=3)).count == 3
 
 
 @pytest.mark.parametrize(
     "message",
     [
         [],
-        "counts",
-        {"type": "other", "accounts": []},
-        {"type": "counts"},
-        {"type": "counts", "accounts": "nope"},
-        {"type": "counts", "accounts": ["nope"]},
-        {"type": "counts", "accounts": [{"name": 5, "newMessages": 1}]},
-        {"type": "counts", "accounts": [{"name": "A", "newMessages": -1}]},
-        {"type": "counts", "accounts": [{"name": "A", "newMessages": 1.5}]},
-        {"type": "counts", "accounts": [{"name": "A", "newMessages": "3"}]},
-        {"type": "counts", "accounts": [{"name": "A", "newMessages": True}]},
-        {"type": "counts", "accounts": [{"name": "A", "newMessages": 10**12}]},
+        "display",
+        {"type": "counts", "accounts": []},
+        display_message(type="other"),
+        display_message(color=None),
+        display_message(color="green"),
+        display_message(color="#12345"),
+        display_message(color="#1234567"),
+        display_message(color="#GG0000"),
+        display_message(color="#123456; rm -rf /"),
+        display_message(count=-1),
+        display_message(count=1.5),
+        display_message(count="3"),
+        display_message(count=True),
+        display_message(count=10**12),
+        display_message(lines="Work"),
+        display_message(lines=[5]),
+        display_message(lines=None),
     ],
 )
 def test_rejects_malformed_messages(message):
     with pytest.raises(InvalidMessage):
-        parse_counts(message)
+        parse_display(message)
 
 
-def test_rejects_too_many_accounts():
-    accounts = [{"name": "A", "newMessages": 0}] * (MAX_ACCOUNTS + 1)
+def test_rejects_too_many_lines():
     with pytest.raises(InvalidMessage):
-        parse_counts({"type": "counts", "accounts": accounts})
+        parse_display(display_message(lines=["x"] * (MAX_LINES + 1)))
 
 
-# --- cleaning names -------------------------------------------------------
-
-def test_clean_name_removes_control_and_bidi_characters():
-    assert clean_name("Wo\nrk\u202e\x00") == "Work"
-
-
-def test_clean_name_collapses_whitespace():
-    assert clean_name("  My \t  Mail  ") == "My Mail"
+def test_parse_color_handles_upper_and_lower_case():
+    assert parse_color("#ff0000") == (1.0, 0.0, 0.0)
+    assert parse_color("#00FF00") == (0.0, 1.0, 0.0)
 
 
-def test_clean_name_truncates_long_names():
-    cleaned = clean_name("x" * 500)
-    assert len(cleaned) == MAX_NAME_LENGTH
+def test_lines_are_cleaned_and_made_unique():
+    display = parse_display(display_message(lines=["Gmail: 1 new", "Gm\nail: 1 new"]))
+    assert display.lines == ("Gmail: 1 new", "Gmail: 1 new (2)")
+
+
+# --- cleaning text --------------------------------------------------------
+
+def test_clean_text_removes_control_and_bidi_characters():
+    assert clean_text("Wo\nrk\u202e\x00") == "Work"
+
+
+def test_clean_text_collapses_whitespace():
+    assert clean_text("  My \t  Mail  ") == "My Mail"
+
+
+def test_clean_text_truncates_long_text():
+    cleaned = clean_text("x" * 500)
+    assert len(cleaned) == MAX_LINE_LENGTH
     assert cleaned.endswith("\u2026")
 
 
-def test_clean_name_never_returns_empty():
-    assert clean_name("\n\t") == "(unnamed account)"
+def test_clean_text_never_returns_empty():
+    assert clean_text("\n\t") == "(blank)"
 
 
-# --- formatting -----------------------------------------------------------
+# --- unique lines ---------------------------------------------------------
 
-def test_has_new_mail_is_false_when_nothing_is_new():
-    assert has_new_mail((AccountCount("A", 0), AccountCount("B", 0))) is False
-    assert has_new_mail(()) is False
-
-
-def test_has_new_mail_is_true_when_any_account_has_new_mail():
-    assert has_new_mail((AccountCount("A", 0), AccountCount("B", 2))) is True
-
-
-def test_menu_lines_one_per_account():
-    counts = (AccountCount("Work", 2), AccountCount("Home", 0))
-    assert format_menu_lines(counts) == ["Work: 2 new", "Home: 0 new"]
-
-
-def test_menu_lines_are_unique():
-    counts = (AccountCount("Gmail", 1), AccountCount("Gmail", 1), AccountCount("Gmail", 1))
-    assert format_menu_lines(counts) == ["Gmail: 1 new", "Gmail: 1 new (2)", "Gmail: 1 new (3)"]
+def test_make_unique_numbers_repeats():
+    assert make_unique(["a", "a", "b", "a"]) == ["a", "a (2)", "b", "a (3)"]
