@@ -93,6 +93,11 @@ both can be ignored.
 - **No icon at all:** check **Allow in the Menu Bar** (above), then check
   that `~/Library/Mozilla/NativeMessagingHosts/tb_unread_menubar.json`
   exists and its `path` points at a real `tb-unread`.
+- **"No such native application tb_unread_menubar"** in the Error
+  Console means Thunderbird could not use the registration file: either it
+  is missing (run `tb-unread-setup`), or the installed add-on's ID is not
+  the one it allows (`tb-unread@drsjb80.github.io`). Thunderbird reports
+  both the same way.
 - **Helper and add-on messages** appear in Thunderbird's Error Console:
   **Tools → Developer Tools → Error Console**.
 
