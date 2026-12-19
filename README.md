@@ -1,5 +1,8 @@
 # TB Unread
 
+[![CI](https://github.com/drsjb80/tb-unread/actions/workflows/ci.yml/badge.svg)](https://github.com/drsjb80/tb-unread/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A quiet macOS menu-bar reminder for Thunderbird: by default a **green**
 envelope when nothing new has arrived, a **blue** one when there is new
 mail. Click it to see the count per account. No notifications, no Dock
