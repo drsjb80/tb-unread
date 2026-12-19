@@ -98,6 +98,10 @@ both can be ignored.
   is missing (run `tb-unread-setup`), or the installed add-on's ID is not
   the one it allows (`tb-unread@drsjb80.github.io`). Thunderbird reports
   both the same way.
+- **Still blue after checking every inbox:** click the envelope to see
+  which account still has new mail. It is often an account you rarely
+  open. Thunderbird clears "new" only when you open an inbox and then move
+  to another folder.
 - **Helper and add-on messages** appear in Thunderbird's Error Console:
   **Tools → Developer Tools → Error Console**.
 
