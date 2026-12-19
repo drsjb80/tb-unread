@@ -1,7 +1,8 @@
 // Watches every account's inbox and tells the menu-bar helper, through
 // native messaging, exactly what to show.
 /* global messenger, DEFAULT_SETTINGS, normalizeSettings, isRealInbox,
-   countFromFolderInfo, summarizeByAccount, buildDisplayMessage */
+   countFromFolderInfo, summarizeByAccount, buildDisplayMessage,
+   parseOpenRequest, firstInboxId */
 
 "use strict";
 
@@ -12,7 +13,12 @@ const SAFETY_REFRESH_MS = 5 * 60 * 1000;
 let port = messenger.runtime.connectNative(HOST_NAME);
 let lastSent = "";
 let refreshTimer = null;
+// The account behind each menu line, in the order last sent to the helper,
+// and the inboxes seen then: what a click on line N refers to.
+let lastAccountIds = [];
+let lastInboxes = [];
 
+port.onMessage.addListener(onHelperMessage);
 port.onDisconnect.addListener((closedPort) => {
   const reason = closedPort.error ? closedPort.error.message : "helper quit";
   console.warn(`Unread menu bar helper disconnected: ${reason}`);
@@ -47,12 +53,42 @@ async function refresh() {
   const results = await Promise.all(inboxes.map((folder) => countIn(folder, settings.mode)));
   const counts = results.filter((result) => result !== null);
 
-  const message = buildDisplayMessage(summarizeByAccount(accounts, counts), settings);
+  const summary = summarizeByAccount(accounts, counts);
+  const message = buildDisplayMessage(summary, settings);
   const text = JSON.stringify(message);
   if (text !== lastSent && port !== null) {
     port.postMessage(message);
     lastSent = text;
+    lastAccountIds = summary.map((account) => account.accountId);
+    lastInboxes = inboxes.map((folder) => ({ id: folder.id, accountId: folder.accountId }));
   }
+}
+
+// Show the folder in the main mail tab (or a new one) and bring it forward.
+async function showFolder(folderId) {
+  const mailTabs = await messenger.mailTabs.query({});
+  const tab = mailTabs.find((candidate) => candidate.active) || mailTabs[0];
+  if (tab === undefined) {
+    await messenger.mailTabs.create({ displayedFolder: folderId });
+    return;
+  }
+  await messenger.mailTabs.update(tab.id, { displayedFolder: folderId });
+  await messenger.tabs.update(tab.id, { active: true });
+  await messenger.windows.update(tab.windowId, { focused: true });
+}
+
+// The helper says an account line was clicked: open that account's inbox.
+function onHelperMessage(message) {
+  const line = parseOpenRequest(message, lastAccountIds.length);
+  if (line === null) {
+    console.warn("Ignored a malformed message from the menu bar helper");
+    return;
+  }
+  const folderId = firstInboxId(lastInboxes, lastAccountIds[line]);
+  if (folderId === null) {
+    return;
+  }
+  showFolder(folderId).catch((error) => console.error(`Could not open the inbox: ${error}`));
 }
 
 function scheduleRefresh() {

@@ -5,8 +5,8 @@
 
 A quiet macOS menu-bar reminder for Thunderbird: by default a **green**
 envelope when nothing new has arrived, a **blue** one when there is new
-mail. Click it to see the count per account. No notifications, no Dock
-bouncing.
+mail. Click it to see the count per account, and click an account to open
+its inbox. No notifications, no Dock bouncing.
 
 ![The envelope: green when nothing is new, blue with an optional count when there is mail](docs/screenshots/states.webp)
 
@@ -29,11 +29,15 @@ Changes apply immediately.
 
 ```
 Thunderbird add-on  ──native messaging (stdin)──▶  Swift helper
-(extension/)                                        (helper/) menu bar
+(extension/)        ◀──────────(stdout)───────────  (helper/) menu bar
 
-{"type": "display", "color": "#007AFF", "count": 3,
- "lines": ["Work: 2 new", "Home: 1 new"]}
+add-on to helper:  {"type": "display", "color": "#007AFF", "count": 3,
+                    "lines": ["Work: 2 new", "Home: 1 new"]}
+helper to add-on:  {"type": "open", "line": 1}   (you clicked "Home")
 ```
+
+The add-on accepts an "open" message only if its line number is one of the
+lines it last sent, and then shows that account's first inbox.
 
 - **extension/**: a Thunderbird add-on with three permissions:
   `accountsRead`, `nativeMessaging` and `storage` (for its settings). It

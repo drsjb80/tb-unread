@@ -27,8 +27,8 @@ no bouncing Dock icon.
 - Count "new" mail (arrived since you last visited the inbox) or all unread
   mail
 - Optional count next to the icon
-- Click the envelope to see which accounts have mail, or to bring
-  Thunderbird forward
+- Click the envelope to see which accounts have mail, then click an
+  account to open its inbox
 
 **Requirements: macOS only.** Add-ons can't draw in the menu bar themselves,
 so a small open-source helper does it. Install it once with Homebrew:

@@ -4,6 +4,8 @@ const {
   summarizeByAccount,
   totalCount,
   buildDisplayMessage,
+  parseOpenRequest,
+  firstInboxId,
 } = require("../display.js");
 const { DEFAULT_SETTINGS } = require("../settings.js");
 
@@ -49,8 +51,8 @@ describe("summarizeByAccount", () => {
       { accountId: "a1", count: 4 },
     ];
     expect(summarizeByAccount(accounts, counts)).toEqual([
-      { name: "Work", count: 4 },
-      { name: "Home", count: 1 },
+      { accountId: "a1", name: "Work", count: 4 },
+      { accountId: "a2", name: "Home", count: 1 },
     ]);
   });
 
@@ -59,7 +61,9 @@ describe("summarizeByAccount", () => {
       { accountId: "a1", count: 2 },
       { accountId: "a1", count: 3 },
     ];
-    expect(summarizeByAccount(accounts, counts)).toEqual([{ name: "Work", count: 5 }]);
+    expect(summarizeByAccount(accounts, counts)).toEqual([
+      { accountId: "a1", name: "Work", count: 5 },
+    ]);
   });
 
   test("treats missing or bad counts as zero", () => {
@@ -68,8 +72,8 @@ describe("summarizeByAccount", () => {
       { accountId: "a2", count: -3 },
     ];
     expect(summarizeByAccount(accounts, counts)).toEqual([
-      { name: "Work", count: 0 },
-      { name: "Home", count: 0 },
+      { accountId: "a1", name: "Work", count: 0 },
+      { accountId: "a2", name: "Home", count: 0 },
     ]);
   });
 
@@ -123,5 +127,55 @@ describe("buildDisplayMessage", () => {
     const settings = { ...DEFAULT_SETTINGS, idleColor: "#111111", alertColor: "#222222" };
     expect(buildDisplayMessage(nothing, settings).color).toBe("#111111");
     expect(buildDisplayMessage(something, settings).color).toBe("#222222");
+  });
+});
+
+describe("parseOpenRequest", () => {
+  test("returns the line number of a valid request", () => {
+    expect(parseOpenRequest({ type: "open", line: 0 }, 3)).toBe(0);
+    expect(parseOpenRequest({ type: "open", line: 2 }, 3)).toBe(2);
+  });
+
+  test("rejects anything that is not an open request", () => {
+    expect(parseOpenRequest(null, 3)).toBeNull();
+    expect(parseOpenRequest("open", 3)).toBeNull();
+    expect(parseOpenRequest([], 3)).toBeNull();
+    expect(parseOpenRequest({ type: "display", line: 0 }, 3)).toBeNull();
+    expect(parseOpenRequest({ line: 0 }, 3)).toBeNull();
+  });
+
+  test("rejects line numbers that are not whole numbers", () => {
+    expect(parseOpenRequest({ type: "open" }, 3)).toBeNull();
+    expect(parseOpenRequest({ type: "open", line: "1" }, 3)).toBeNull();
+    expect(parseOpenRequest({ type: "open", line: 1.5 }, 3)).toBeNull();
+    expect(parseOpenRequest({ type: "open", line: NaN }, 3)).toBeNull();
+    expect(parseOpenRequest({ type: "open", line: true }, 3)).toBeNull();
+  });
+
+  test("rejects line numbers outside the menu", () => {
+    expect(parseOpenRequest({ type: "open", line: -1 }, 3)).toBeNull();
+    expect(parseOpenRequest({ type: "open", line: 3 }, 3)).toBeNull();
+    expect(parseOpenRequest({ type: "open", line: 0 }, 0)).toBeNull();
+  });
+});
+
+describe("firstInboxId", () => {
+  const inboxes = [
+    { id: "f1", accountId: "a1" },
+    { id: "f2", accountId: "a2" },
+    { id: "f3", accountId: "a2" },
+  ];
+
+  test("finds the account's inbox", () => {
+    expect(firstInboxId(inboxes, "a1")).toBe("f1");
+  });
+
+  test("uses the first inbox when an account has several", () => {
+    expect(firstInboxId(inboxes, "a2")).toBe("f2");
+  });
+
+  test("returns null for an account without an inbox", () => {
+    expect(firstInboxId(inboxes, "zz")).toBeNull();
+    expect(firstInboxId([], "a1")).toBeNull();
   });
 });

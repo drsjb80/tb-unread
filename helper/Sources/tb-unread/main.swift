@@ -4,9 +4,13 @@
 // on stdin exactly what to show. It lives exactly as long as Thunderbird
 // keeps the connection open.
 //
+// Clicking an account line also tells the add-on, on stdout, which line
+// it was, so the add-on can open that account's inbox.
+//
 // Threading: AppKit may only be used from the main thread. A background
 // thread reads stdin; each validated Display (an immutable, Sendable
-// value) is handed to the main queue, which updates the menu bar.
+// value) is handed to the main queue, which updates the menu bar. Only the
+// main thread writes to stdout, so writes never interleave.
 
 import AppKit
 import MailLightCore
@@ -15,7 +19,7 @@ let iconPointSize: CGFloat = 18  // menu-bar symbols are usually about 13-15 poi
 let thunderbirdBundleID = "org.mozilla.thunderbird"
 
 func log(_ text: String) {
-    // stdout is the channel back to Thunderbird, so never write there.
+    // stdout is the message channel back to Thunderbird: logs go to stderr.
     FileHandle.standardError.write(Data("tb-unread: \(text)\n".utf8))
 }
 
@@ -47,8 +51,13 @@ final class StatusController: NSObject {
 
     private func makeMenu(lines: [String]) -> NSMenu {
         let menu = NSMenu()
-        for line in lines.isEmpty ? ["No inboxes found"] : lines {
-            menu.addItem(item(line, action: #selector(openThunderbird)))
+        if lines.isEmpty {
+            menu.addItem(item("No inboxes found", action: #selector(openThunderbird)))
+        }
+        for (index, line) in lines.enumerated() {
+            let accountItem = item(line, action: #selector(openAccount(_:)))
+            accountItem.tag = index  // which line, for the add-on
+            menu.addItem(accountItem)
         }
         menu.addItem(.separator())
         menu.addItem(item("Open Thunderbird", action: #selector(openThunderbird)))
@@ -60,6 +69,16 @@ final class StatusController: NSObject {
         let menuItem = NSMenuItem(title: title, action: action, keyEquivalent: "")
         menuItem.target = self
         return menuItem
+    }
+
+    @objc private func openAccount(_ sender: NSMenuItem) {
+        do {
+            try FileHandle.standardOutput.write(contentsOf: openRequest(line: sender.tag))
+        } catch {
+            // Thunderbird has gone; bringing it forward below still helps.
+            log("could not tell Thunderbird which account: \(error)")
+        }
+        openThunderbird()
     }
 
     @objc private func openThunderbird() {
@@ -78,6 +97,10 @@ final class StatusController: NSObject {
         NSApplication.shared.terminate(nil)
     }
 }
+
+// If Thunderbird closes the pipe, a write would otherwise kill the helper
+// with SIGPIPE; ignoring it turns that into an error we can log.
+signal(SIGPIPE, SIG_IGN)
 
 let application = NSApplication.shared
 application.setActivationPolicy(.accessory)  // menu bar only, no Dock icon

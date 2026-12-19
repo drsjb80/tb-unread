@@ -27,7 +27,8 @@ function safeCount(value) {
 
 // accounts: [{ id, name }] in Thunderbird's account order.
 // inboxCounts: [{ accountId, count }], possibly several per account.
-// Returns [{ name, count }] for every account that has an inbox.
+// Returns [{ accountId, name, count }] for every account that has an inbox,
+// in the same order as the menu lines.
 function summarizeByAccount(accounts, inboxCounts) {
   const totals = new Map();
   for (const entry of inboxCounts) {
@@ -38,7 +39,11 @@ function summarizeByAccount(accounts, inboxCounts) {
   const summary = [];
   for (const account of accounts) {
     if (totals.has(account.id)) {
-      summary.push({ name: String(account.name), count: totals.get(account.id) });
+      summary.push({
+        accountId: account.id,
+        name: String(account.name),
+        count: totals.get(account.id),
+      });
     }
   }
   return summary;
@@ -64,6 +69,30 @@ function buildDisplayMessage(summary, settings) {
   };
 }
 
+// The helper sends {"type": "open", "line": N} when you click account line
+// N in its menu. Returns N if the request is well formed and N is one of
+// the lineCount lines last sent, otherwise null. Nothing else is trusted.
+function parseOpenRequest(message, lineCount) {
+  if (message === null || typeof message !== "object" || Array.isArray(message)) {
+    return null;
+  }
+  if (message.type !== "open") {
+    return null;
+  }
+  const line = message.line;
+  if (!Number.isInteger(line) || line < 0 || line >= lineCount) {
+    return null;
+  }
+  return line;
+}
+
+// inboxes: [{ id, accountId }]. An account can have more than one inbox;
+// open the first, which is the one Thunderbird lists first.
+function firstInboxId(inboxes, accountId) {
+  const inbox = inboxes.find((folder) => folder.accountId === accountId);
+  return inbox ? inbox.id : null;
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     isRealInbox,
@@ -71,5 +100,7 @@ if (typeof module !== "undefined") {
     summarizeByAccount,
     totalCount,
     buildDisplayMessage,
+    parseOpenRequest,
+    firstInboxId,
   };
 }

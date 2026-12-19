@@ -259,3 +259,19 @@ func homeFallsBackWhenUnsetOrNotAbsolute(environment: [String: String]) {
     let fallback = URL(fileURLWithPath: "/Users/real")
     #expect(Registration.homeDirectory(environment: environment, fallback: fallback) == fallback)
 }
+
+// MARK: - open requests (helper to add-on)
+
+@Test func openRequestIsAFramedOpenMessage() throws {
+    let framed = openRequest(line: 2)
+    let body = try #require(try readMessage(from: DataByteSource(framed)))
+    let object = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+    #expect(object["type"] as? String == "open")
+    #expect(object["line"] as? Int == 2)
+    #expect(object.count == 2)
+}
+
+@Test func openRequestForTheFirstLine() throws {
+    let body = try #require(try readMessage(from: DataByteSource(openRequest(line: 0))))
+    #expect(String(decoding: body, as: UTF8.self) == #"{"line":0,"type":"open"}"#)
+}

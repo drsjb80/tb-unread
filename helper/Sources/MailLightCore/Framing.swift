@@ -88,7 +88,7 @@ public func readMessage(from source: ByteSource) throws -> Data? {
     return body
 }
 
-/// Frame a message the way Thunderbird does (used by the tests).
+/// Frame a message the way Thunderbird does.
 public func encodeMessage(_ body: Data) -> Data {
     var length = UInt32(body.count)
     var framed = Data(bytes: &length, count: 4)
