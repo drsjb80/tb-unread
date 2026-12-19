@@ -16,13 +16,8 @@ echo "2. Registering it with Thunderbird"
 "$BIN_DIR/tb-unread-setup" --helper "$BIN_DIR/tb-unread"
 
 echo "3. Packaging the add-on"
-mkdir -p "$PROJECT_DIR/dist"
-rm -f "$PROJECT_DIR/dist/unread-menubar.xpi"
-(cd "$PROJECT_DIR/extension" && zip -q "$PROJECT_DIR/dist/unread-menubar.xpi" \
-    manifest.json background.js settings.js display.js \
-    options.html options.js icons/icon.svg)
+"$PROJECT_DIR/package-xpi.sh"
 
 echo
-echo "Add-on package: $PROJECT_DIR/dist/unread-menubar.xpi"
 echo "Install it in Thunderbird: Tools > Add-ons and Themes > gear icon >"
 echo "Install Add-on From File..."

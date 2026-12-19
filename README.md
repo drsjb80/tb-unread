@@ -81,8 +81,12 @@ needed: macOS only checks apps downloaded from the internet.
 swift test --package-path helper
 swift format lint -r helper/Sources helper/Tests helper/Package.swift
 npm install && npm test && npm run lint && npm audit
-npx addons-linter dist/unread-menubar.xpi
+./package-xpi.sh && npx addons-linter dist/unread-menubar.xpi
 ```
+
+GitHub Actions runs the same checks on every push and pull request
+(`.github/workflows/ci.yml`), and Dependabot checks npm packages and
+Actions weekly.
 
 `package.json` overrides `glob` and `minimatch` to patched versions,
 because Jest's own dependency tree still pulls in vulnerable ones

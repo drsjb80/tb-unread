@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The token can only read the repository.
+permissions:
+  contents: read
+
+jobs:
+  addon:
+    name: Add-on (lint, test, audit)
+    runs-on: ubuntu-latest
+    steps:
+      # Third-party actions are pinned to commit hashes, not movable tags.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      # Installs exactly what package-lock.json lists, without install scripts.
+      - run: npm ci --ignore-scripts
+      - run: npm audit
+      - run: npm run lint
+      - run: npm test
+      - run: shellcheck install.sh package-xpi.sh
+      - run: ./package-xpi.sh
+      # Fails on errors only. Two warnings are expected: accountsRead is a
+      # Thunderbird permission, and Firefox for Android doesn't apply.
+      - run: npx --yes addons-linter@10.18.0 dist/unread-menubar.xpi
+
+  helper:
+    name: Helper (Swift test, format, build)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - run: swift test --package-path helper
+      - run: swift format lint --strict --recursive helper/Sources helper/Tests helper/Package.swift
+      - run: swift build --package-path helper -c release
