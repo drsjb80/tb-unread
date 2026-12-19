@@ -218,3 +218,44 @@ func runCollecting(_ data: Data) -> (displays: [Display], logs: [String]) {
     #expect(
         url.path == "/Users/someone/Library/Mozilla/NativeMessagingHosts/tb_unread_menubar.json")
 }
+
+// MARK: - setup command
+
+@Test func setupRegistersAnAbsoluteHelperPath() {
+    #expect(
+        SetupCommand.parse(["--helper", "/x/tb-unread"]) == .register(helperPath: "/x/tb-unread"))
+}
+
+@Test func setupUninstallsAloneOrAlongsideHelper() {
+    #expect(SetupCommand.parse(["--uninstall"]) == .uninstall)
+    #expect(SetupCommand.parse(["--helper", "/x/tb-unread", "--uninstall"]) == .uninstall)
+    #expect(SetupCommand.parse(["--uninstall", "--helper", "/x/tb-unread"]) == .uninstall)
+}
+
+@Test(arguments: [
+    [String](),
+    ["--helper"],
+    ["--helper", "relative/tb-unread"],
+    ["--bogus"],
+    ["--helper", "/x/tb-unread", "extra"],
+])
+func setupRejectsBadArguments(arguments: [String]) {
+    guard case .usage = SetupCommand.parse(arguments) else {
+        Issue.record("expected usage for \(arguments)")
+        return
+    }
+}
+
+// MARK: - home folder
+
+@Test func homeComesFromEnvironmentWhenSet() {
+    let fallback = URL(fileURLWithPath: "/Users/real")
+    let home = Registration.homeDirectory(environment: ["HOME": "/tmp/test"], fallback: fallback)
+    #expect(home.path == "/tmp/test")
+}
+
+@Test(arguments: [[String: String](), ["HOME": ""], ["HOME": "relative/home"]])
+func homeFallsBackWhenUnsetOrNotAbsolute(environment: [String: String]) {
+    let fallback = URL(fileURLWithPath: "/Users/real")
+    #expect(Registration.homeDirectory(environment: environment, fallback: fallback) == fallback)
+}

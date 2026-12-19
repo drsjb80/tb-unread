@@ -7,6 +7,18 @@ public enum Registration {
     public static let hostName = "tb_unread_menubar"
     public static let extensionID = "unread-menubar@localhost"
 
+    /// The home folder: $HOME when it is set to an absolute path (as Unix
+    /// tools expect, and as Homebrew's tests rely on), otherwise the
+    /// account's home from the user database.
+    public static func homeDirectory(
+        environment: [String: String], fallback: URL
+    ) -> URL {
+        if let home = environment["HOME"], home.hasPrefix("/") {
+            return URL(fileURLWithPath: home, isDirectory: true)
+        }
+        return fallback
+    }
+
     /// Thunderbird reads this folder (Firefox uses one under
     /// "Application Support", which Thunderbird ignores).
     public static func manifestURL(home: URL) -> URL {
