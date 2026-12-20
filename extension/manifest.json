@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Unread Menu Bar",
   "description": "Shows a macOS menu-bar light when Thunderbird has mail to look at.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "icons": {
     "32": "icons/icon.svg",
     "64": "icons/icon.svg",
@@ -23,6 +23,7 @@
     "scripts": [
       "settings.js",
       "display.js",
+      "helperstatus.js",
       "background.js"
     ],
     "persistent": true

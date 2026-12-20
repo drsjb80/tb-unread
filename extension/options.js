@@ -1,6 +1,6 @@
 // Options page: shows the saved settings and saves every change at once.
 // The background script listens for storage changes and redraws.
-/* global messenger, DEFAULT_SETTINGS, normalizeSettings */
+/* global messenger, DEFAULT_SETTINGS, normalizeSettings, HELPER_STATES, isHelperState */
 
 "use strict";
 
@@ -49,3 +49,36 @@ resetButton.addEventListener("click", () => {
 loadSettings()
   .then(showSettings)
   .catch((error) => console.error(`Could not load settings: ${error}`));
+
+// The helper's state, from the background script. Show the matching
+// notice, or none while it is running.
+function showHelperState(state) {
+  if (!isHelperState(state)) {
+    return; // not from our background script, or garbled: ignore it
+  }
+  document.getElementById("helper-missing").hidden = state !== HELPER_STATES.MISSING;
+  document.getElementById("helper-stopped").hidden = state !== HELPER_STATES.STOPPED;
+}
+
+async function askBackground(type) {
+  const reply = await messenger.runtime.sendMessage({ type });
+  showHelperState(reply ? reply.state : null);
+}
+
+// A later change (the helper quits, or fails to start after "Try again")
+// arrives as a message from the background script.
+messenger.runtime.onMessage.addListener((message) => {
+  if (message !== null && typeof message === "object" && message.type === "helperState") {
+    showHelperState(message.state);
+  }
+});
+
+for (const button of document.querySelectorAll(".start-helper")) {
+  button.addEventListener("click", () => {
+    askBackground("startHelper").catch((error) => console.error(`Could not start helper: ${error}`));
+  });
+}
+
+askBackground("getHelperState").catch((error) =>
+  console.error(`Could not check the helper: ${error}`),
+);

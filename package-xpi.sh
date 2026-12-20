@@ -9,7 +9,7 @@ XPI="$PROJECT_DIR/dist/unread-menubar.xpi"
 mkdir -p "$PROJECT_DIR/dist"
 rm -f "$XPI"
 (cd "$PROJECT_DIR/extension" && zip -q -X "$XPI" \
-    manifest.json background.js settings.js display.js \
+    manifest.json background.js settings.js display.js helperstatus.js \
     options.html options.js icons/icon.svg)
 
 echo "Add-on package: $XPI"

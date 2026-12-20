@@ -10,9 +10,28 @@
     label { display: block; margin: 0.3em 0; }
     .hint { color: GrayText; margin-left: 1.6em; }
     input[type="color"] { vertical-align: middle; margin-right: 0.4em; }
+    .notice { border: 1px solid #c00; border-radius: 6px; padding: 0.4em 0.8em; margin-bottom: 1.2em; }
+    .notice p { margin: 0.4em 0; }
+    .notice code { user-select: all; }
   </style>
 </head>
 <body>
+  <div id="helper-missing" class="notice" role="alert" hidden>
+    <p><strong>The menu-bar helper is not installed.</strong> This add-on needs
+      a small helper app to draw in the menu bar. Install it in Terminal:</p>
+    <p><code>brew install drsjb80/tap/tb-unread</code><br>
+      <code>tb-unread-setup</code></p>
+    <p><button type="button" class="start-helper">Try again</button></p>
+  </div>
+  <div id="helper-stopped" class="notice" role="alert" hidden>
+    <p><strong>The menu-bar helper is not running.</strong> It was quit, or it
+      stopped. Details are in Tools &rarr; Developer Tools &rarr; Error Console.</p>
+    <p><button type="button" class="start-helper">Start it</button></p>
+    <p>If it keeps stopping, reinstall it in Terminal, then click Start it:</p>
+    <p><code>brew reinstall drsjb80/tap/tb-unread</code><br>
+      <code>tb-unread-setup</code></p>
+  </div>
+
   <form id="settings">
     <fieldset>
       <legend>What should turn the icon on?</legend>
@@ -52,6 +71,7 @@
   </form>
 
   <script src="settings.js"></script>
+  <script src="helperstatus.js"></script>
   <script src="options.js"></script>
 </body>
 </html>
