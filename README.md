@@ -47,6 +47,8 @@ installed or not running, with a button to start it again.
 - **Show the number** next to the icon (only when it is above zero).
 - **Colors** for "nothing to look at" and "mail to look at".
 
+![The options page: what turns the icon on, whether to show the count, and the two colors](docs/screenshots/options.webp)
+
 ## How it works
 
 ```
