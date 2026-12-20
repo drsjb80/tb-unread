@@ -16,10 +16,32 @@ its inbox. No notifications, no Dock bouncing.
 at that inbox. Opening the inbox and then moving to another folder clears
 it; you don't have to read anything.
 
+## Install
+
+**1. Install the helper first.** Add-ons can't draw in the menu bar, so a
+small helper app does it. In Terminal:
+
+```bash
+brew install drsjb80/tap/tb-unread
+tb-unread-setup
+```
+
+**2. Then install the add-on** from Thunderbird's **Tools → Add-ons and
+Themes** (search for "Unread Menu Bar").
+
+**3. On macOS 26 and later,** open **System Settings → Menu Bar → Allow in
+the Menu Bar** and switch on the helper (listed as tb-unread or
+Thunderbird).
+
+If you installed the add-on first, its options page says the helper is
+missing; install it, then click **Try again** there (no need to restart
+Thunderbird).
+
 ## Options
 
 In Thunderbird: **Tools → Add-ons and Themes → Unread Menu Bar → Options**.
-Changes apply immediately.
+Changes apply immediately. The page also warns you if the helper is not
+installed or not running, with a button to start it again.
 
 - **New or unread mail** turns the icon on.
 - **Show the number** next to the icon (only when it is above zero).

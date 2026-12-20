@@ -31,14 +31,17 @@ no bouncing Dock icon.
   account to open its inbox
 
 **Requirements: macOS only.** Add-ons can't draw in the menu bar themselves,
-so a small open-source helper does it. Install it once with Homebrew:
+so a small open-source helper does it. **Install the helper first,** once,
+with Homebrew:
 
 ```
 brew install drsjb80/tap/tb-unread
 tb-unread-setup
 ```
 
-Then install this add-on. On macOS 26 and later, turn on Thunderbird under
+Then install this add-on. If the helper is missing, the add-on's options
+page says so; after installing it, click **Try again** there. On macOS 26
+and later, turn on the helper (listed as tb-unread or Thunderbird) under
 **System Settings → Menu Bar → Allow in the Menu Bar**.
 
 **"New" vs. unread:** Thunderbird marks mail as no longer new when you open
