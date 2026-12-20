@@ -93,8 +93,10 @@ File…** and choose `dist/unread-menubar.xpi`.
 
 **macOS 26 and later:** the first time the helper runs, open **System
 Settings → Menu Bar → Allow in the Menu Bar** and switch on
-**Thunderbird**. macOS files the icon under Thunderbird because Thunderbird
-starts the helper; until it is allowed, the icon is silently hidden.
+**tb-unread** (it may be listed as **Thunderbird**, because Thunderbird
+starts the helper). Until it is allowed, the icon is silently hidden. Each
+copy of the helper you have run, such as a source build and the Homebrew
+one, can get its own entry; switching on extras does no harm.
 
 If you move this folder, run `./install.sh` again (the registration file
 holds an absolute path). Thunderbird looks for that file in
