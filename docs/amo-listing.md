@@ -66,6 +66,13 @@ with Homebrew (`brew install drsjb80/tap/tb-unread`). Its Swift source is in
 the same repository: https://github.com/drsjb80/tb-unread (the `helper/`
 directory).
 
+**Helper status (1.4.0):** the options page asks the background script
+(`runtime.sendMessage`) whether the helper is connected. If Thunderbird
+reports "No such native application", the page shows install instructions;
+if the helper quit, it shows a "Start it" button, which makes the background
+script call `runtime.connectNative` again. Both sides check every message's
+shape and ignore anything unexpected.
+
 **Permissions**
 
 - `accountsRead`: lists accounts and their inboxes and reads each inbox's new
@@ -75,9 +82,12 @@ directory).
 - `storage`: saves the options (count mode, show count, two colors).
 
 **Data sent to the helper:** only a color, an optional total, and one line
-per account, like "Work: 2 new". The add-on and helper make no network
-requests and collect no data (`data_collection_permissions: none`). The
-helper validates and size-limits every message it receives.
+per account, like "Work: 2 new". The helper sends back only
+`{"type": "open", "line": N}` when you click an account in its menu; the
+add-on accepts it only if N is one of the lines it last sent, then shows
+that account's inbox. The add-on and helper make no network requests and
+collect no data (`data_collection_permissions: none`). The helper validates
+and size-limits every message it receives.
 
 **Code:** plain, unminified JavaScript with no bundler or third-party
 libraries, so no separate source upload is needed. addons-linter shows two
@@ -87,6 +97,7 @@ warnings:
   this is a valid Thunderbird permission.
 - Firefox for Android minimum version: doesn't apply to Thunderbird.
 
-**To test without macOS:** the add-on loads and its options page works. If
-the helper isn't installed, the Error Console shows one "No such native
-application" warning and the add-on stays idle.
+**To test without macOS:** the add-on loads, and its options page shows the
+"helper is not installed" notice with the install commands. The Error
+Console shows one "No such native application" warning and the add-on stays
+idle.
