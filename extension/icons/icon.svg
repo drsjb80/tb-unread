@@ -9,6 +9,9 @@
     <rect x="0" y="0" width="128" height="128" fill="#34C759"/>
     <rect x="64" y="0" width="64" height="128" fill="#007AFF"/>
   </g>
+  <!-- White outline, so the icon stays visible on green and blue backgrounds. -->
+  <rect x="8" y="24" width="112" height="80" rx="14" fill="none" stroke="#FFFFFF"
+        stroke-width="8"/>
   <polyline points="16,34 64,72 112,34" fill="none" stroke="#FFFFFF"
             stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

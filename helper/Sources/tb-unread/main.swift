@@ -15,25 +15,11 @@
 import AppKit
 import MailLightCore
 
-let iconPointSize: CGFloat = 18  // menu-bar symbols are usually about 13-15 points
 let thunderbirdBundleID = "org.mozilla.thunderbird"
 
 func log(_ text: String) {
     // stdout is the message channel back to Thunderbird: logs go to stderr.
     FileHandle.standardError.write(Data("tb-unread: \(text)\n".utf8))
-}
-
-func envelopeIcon(for display: Display) -> NSImage? {
-    let color = NSColor(srgbRed: display.red, green: display.green, blue: display.blue, alpha: 1)
-    let size = NSImage.SymbolConfiguration(pointSize: iconPointSize, weight: .regular)
-    let colors = NSImage.SymbolConfiguration(paletteColors: [color])
-    let symbol = NSImage(
-        systemSymbolName: "envelope.fill", accessibilityDescription: "Thunderbird mail")
-    let image = symbol?.withSymbolConfiguration(size.applying(colors))
-    // Template images are drawn in the menu bar's own black/white color;
-    // turning that off keeps the chosen color.
-    image?.isTemplate = false
-    return image
 }
 
 @MainActor
