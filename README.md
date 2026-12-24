@@ -8,7 +8,7 @@ envelope when nothing new has arrived, a **blue** one when there is new
 mail. Click it to see the count per account, and click an account to open
 its inbox. No notifications, no Dock bouncing.
 
-![The envelope: green when nothing is new, blue with an optional count when there is mail](docs/screenshots/states.webp)
+![The envelope: green when nothing is new, blue when there is mail](docs/screenshots/states.webp)
 
 ![Clicking the envelope lists each account's new mail](docs/screenshots/menu.webp)
 
