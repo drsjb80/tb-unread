@@ -14,8 +14,8 @@
     "jest": "^30.5.2"
   },
   "overrides": {
-    "glob": "^15.0.8",
-    "minimatch": "^11.0.18"
+    "glob": "^15.0.14",
+    "minimatch": "^11.0.25"
   },
   "allowScripts": {
     "@parcel/watcher": false
