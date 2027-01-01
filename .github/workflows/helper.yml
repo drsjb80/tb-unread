@@ -1,0 +1,35 @@
+name: Helper
+
+# Separate from ci.yml because GitHub sometimes has no macOS runner free, and
+# that shouldn't fail the add-on's checks. If a run fails with "The job was not
+# acquired by Runner", rerun it: the code is not the problem.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "helper/**"
+      - ".github/workflows/helper.yml"
+  pull_request:
+    paths:
+      - "helper/**"
+      - ".github/workflows/helper.yml"
+  workflow_dispatch:
+
+# The token can only read the repository.
+permissions:
+  contents: read
+
+jobs:
+  helper:
+    name: Helper (Swift test, format, build)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      # Third-party actions are pinned to commit hashes, not movable tags.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - run: swift test --package-path helper
+      - run: swift format lint --strict --recursive helper/Sources helper/Tests helper/Package.swift
+      - run: swift build --package-path helper -c release

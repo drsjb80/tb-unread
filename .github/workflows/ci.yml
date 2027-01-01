@@ -33,5 +33,5 @@ jobs:
       # Thunderbird permission, and Firefox for Android doesn't apply.
       - run: npx --yes addons-linter@10.18.0 dist/unread-menubar.xpi
 
-  # The Swift helper is not checked here: GitHub's macOS runners were often
-  # unavailable, which failed the run. Run its checks locally (see README).
+  # The Swift helper has its own workflow, helper.yml, because it needs a macOS
+  # runner and GitHub sometimes has none free.
