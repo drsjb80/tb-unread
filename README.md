@@ -117,9 +117,11 @@ npm install && npm test && npm run lint && npm audit
 ./package-xpi.sh && npx addons-linter dist/unread-menubar.xpi
 ```
 
-GitHub Actions runs the same checks on every push and pull request
+GitHub Actions runs the add-on checks on every push and pull request
 (`.github/workflows/ci.yml`), and Dependabot checks npm packages and
-Actions weekly.
+Actions weekly. The helper's Swift checks run only locally, because
+GitHub's macOS runners were often unavailable, so run them before each
+release.
 
 `package.json` overrides `glob` and `minimatch` to patched versions,
 because Jest's own dependency tree still pulls in vulnerable ones

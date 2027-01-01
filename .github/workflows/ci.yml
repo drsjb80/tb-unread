@@ -33,14 +33,5 @@ jobs:
       # Thunderbird permission, and Firefox for Android doesn't apply.
       - run: npx --yes addons-linter@10.18.0 dist/unread-menubar.xpi
 
-  helper:
-    name: Helper (Swift test, format, build)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: swift --version
-      - run: swift test --package-path helper
-      - run: swift format lint --strict --recursive helper/Sources helper/Tests helper/Package.swift
-      - run: swift build --package-path helper -c release
+  # The Swift helper is not checked here: GitHub's macOS runners were often
+  # unavailable, which failed the run. Run its checks locally (see README).
